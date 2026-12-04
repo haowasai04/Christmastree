@@ -1,0 +1,37 @@
+# 圣诞树
+
+一棵会发光的粒子圣诞树。挂上你的照片和视频，换上你的音乐，点一下树顶的星星洒下金粉，再把整棵树分享给别人
+
+## 功能
+
+- WebGL 粒子光雕树，散开成一朵定格的烟花，拖动旋转、滚轮或双指缩放
+- 照片和视频挂成拍立得卡片，卡片下面可以写一行字
+- 默认是八音盒编配的公有领域圣诞曲，现场合成；也能换成自己的音乐
+- 分享链接：照片、视频、字和音乐存到服务器上，对方点开就能看到，30 天后自动删除
+- 分享文件：打包成一个能离线双击打开的 HTML，不经过服务器
+
+## 目录
+
+- `src/page.html`：页面源头，样式、脚本、字体全部内联成一个文件，本身就能离线双击打开
+- `src/runtime.js`：分享文件、分享链接、按链接或内嵌数据读取礼物，构建时内联进页面
+- `src/diagnose.js`：诊断面板，打开 10 秒后在顶部显示浏览器内核、特性支持与报错，用来排查微信等内置浏览器的兼容问题
+- `src/_headers`：`assets/` 下的文件名带内容哈希，缓存一年
+- `scripts/build.mjs`：由 `src/page.html` 生成 `public/`（不进 git）
+  - `index.html`：网页版，首屏约 0.2 MB。字体按字分片下载
+  - `offline.html`：完整单文件，网页版的「分享文件」以它为底打包
+  - `diagnose.html`：网页版加诊断面板
+- `functions/api/share.js`：`POST /api/share`，收下礼物存进 R2，返回编号
+- `functions/api/share/[id].js`：`GET /api/share/<编号>`，取回礼物
+- `lib/gift.js`：礼物的大小上限（30 MB）、条数上限（24）与字段校验
+- `server/server.mjs`：在自己的服务器上跑上面两个接口，与 Cloudflare 共用同一份处理函数，礼物存在本地磁盘
+- `server/nginx.conf`：自己服务器上的 nginx 站点配置：静态文件、缓存、限流、转发接口
+- `scripts/deploy-server.sh`：部署到自己的服务器
+
+## 命令
+
+- `npm install`：安装 wrangler
+- `npm run build`：生成 `public/`
+- `npm run dev`：构建并本机运行，R2 用本地模拟，http://localhost:8788
+- `npm run deploy`：部署到 Cloudflare Pages
+- `npm run serve`：只跑分享接口，http://localhost:8787
+- `npm run deploy:server`：部署到自己的服务器
